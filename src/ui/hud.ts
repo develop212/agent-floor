@@ -4,6 +4,7 @@ import type { Anchor } from '../world/World';
 import { looksFor, shirtFor, sourceLabel, STATUS_COLORS, STATUS_LABEL, teamAccent } from '../world/palette';
 import { icon } from './icons';
 import { REPO_URL } from '../config';
+import { THEME } from '../theme';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, html?: string) {
   const e = document.createElement(tag);
@@ -113,7 +114,8 @@ export class Hud {
     // Top bar
     const top = el('header', 'topbar');
     const brand = el('div', 'brand glass');
-    brand.innerHTML = `<span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="brand-name">Agent Floor</span>`;
+    brand.innerHTML = `<span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="brand-name"></span>`;
+    brand.querySelector('.brand-name')!.textContent = THEME.name;
     brand.append(this.modePill);
     const tools = el('div', 'tools glass');
     const btn = (name: Parameters<typeof icon>[0], label: string, fn: () => void) => {

@@ -43,6 +43,7 @@ import {
 } from './props';
 import { grass, logoMaterial, paving, planks, terrazzo } from './textures';
 import { CORRIDOR, LOBBY_WIDTH, OFFICE_D, SEGMENT, WALL_H, type AmenityKind, type BuildingLayout } from './layout';
+import { accent } from '../theme';
 
 const T = 0.16; // wall thickness
 const LOW = 0.55; // cut-away walls on the camera side
@@ -374,7 +375,7 @@ export class Building {
     k.add(G.rbox(1.4, 0.02, 2.4, 0.02), M.charcoal(), x0 + 0.9, 0.012, 0, { cast: false });
     waterCooler(k, x0 + 0.5, -2.6, Math.PI / 2);
     kanban(k, x0 + 0.04, 1.6, 3.2, Math.PI / 2, 1.6);
-    for (const x of [lx - 2.5, lx + 0.6, lx + 3.4]) pendant(k, x, Z0 + 3.6, 2.4, '#ff5f2e');
+    for (const x of [lx - 2.5, lx + 0.6, lx + 3.4]) pendant(k, x, Z0 + 3.6, 2.4, accent());
     hangingPlant(k, lx - 3.4, Z1 - 2.4, 2.0);
     hangingPlant(k, lx + 4.3, -4.2, 2.1);
     for (const z of [-CORRIDOR / 2, CORRIDOR / 2]) k.add(G.rbox(0.4, WALL_H, 0.4, 0.04), M.offWhite(), x0 + LOBBY_WIDTH, WALL_H / 2, z);
@@ -499,7 +500,7 @@ export class Building {
         vendingMachine(k, w / 2 - 0.6, back + 0.6, 0);
         plantTall(k, -w / 2 + 0.5, back + 0.5);
         boxes(k, w / 2 - 0.6, d / 2 - 0.8, 0.3);
-        for (const x of [-0.8, 0.8]) pendant(k, x, -0.4, 2.3, '#ff5f2e');
+        for (const x of [-0.8, 0.8]) pendant(k, x, -0.4, 2.3, accent());
         break;
       }
       case 'booths': {

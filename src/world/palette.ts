@@ -1,5 +1,6 @@
 import { Color } from 'three';
 import type { Status } from '../../shared/protocol';
+import { accent } from '../theme';
 
 export type ThemeName = 'light' | 'dark';
 
@@ -91,7 +92,6 @@ export const STATUS_LABEL: Record<Status, string> = {
   offline: 'Left',
 };
 
-export const ACCENT = '#ff5f2e';
 
 /** Shirt colours, keyed by role so the same role looks the same in every team. */
 const SHIRTS = ['#3d5a80', '#e07a5f', '#81b29a', '#f2cc8f', '#6d597a', '#457b9d', '#e76f51', '#2a9d8f', '#bc6c25', '#577590', '#d62828', '#4d908e'];
@@ -107,13 +107,10 @@ export function hash(value: string) {
   return h >>> 0;
 }
 
-const ROLE_SHIRT: Record<string, string> = {
-  lead: '#ff5f2e',
-};
-
 export function shirtFor(role: string) {
   const key = role.toLowerCase();
-  return ROLE_SHIRT[key] || SHIRTS[hash(key) % SHIRTS.length];
+  // The lead wears the accent.
+  return key === 'lead' ? accent() : SHIRTS[hash(key) % SHIRTS.length];
 }
 
 export function looksFor(id: string) {

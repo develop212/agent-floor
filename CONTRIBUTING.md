@@ -33,11 +33,12 @@ Open http://localhost:5173. Add `?demo` to run the demo inside the browser witho
 | `src/world/Courier.ts` | Paper planes and landing ripples. |
 | `src/world/World.ts` | Renderer, lights, camera rig, picking, and syncing the scene with state. |
 | `src/ui/` | Name tags, bubbles, the agent card, the connect sheet. |
+| `src/theme.ts` | The optional theme (name, accent, stylesheet) from `/theme/theme.json`. Draw the accent with `accent()`, never a literal. |
 
 ## Design rules
 
 - The world is the interface. Prefer showing something in the scene over adding a panel.
-- One accent colour (`#ff5f2e`). Status colours are semantic only: blue working, sky thinking, amber waiting, red error, green done, grey idle.
+- One accent colour (`#ff5f2e` by default, a theme's `accent` otherwise; use `accent()` from `src/theme.ts`). Status colours are semantic only: blue working, sky thinking, amber waiting, red error, green done, grey idle.
 - Motion is interruptible. Springs and damped approaches continue from the current value; never lock input during an animation.
 - Respect `prefers-reduced-motion`: no walking, no flights, instant camera moves.
 - Hooks must never slow down or break the host tool.

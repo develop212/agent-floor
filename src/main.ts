@@ -3,6 +3,7 @@ import '@fontsource-variable/geist-mono';
 import './styles.css';
 import { connect, isDemoRunning, startDemo } from './core/connection';
 import { store } from './core/store';
+import { loadTheme } from './theme';
 import { Hud } from './ui/hud';
 import { World } from './world/World';
 import type { ThemeName } from './world/palette';
@@ -31,6 +32,8 @@ const systemDark = matchMedia('(prefers-color-scheme: dark)');
 let theme: ThemeName = savedTheme() || (systemDark.matches ? 'dark' : 'light');
 
 async function boot() {
+  // An optional theme (src/theme.ts) sets the name and accent before anything is drawn.
+  await loadTheme();
   // Canvas textures draw text, so the fonts must be ready first.
   await Promise.race([
     Promise.all([document.fonts.load('600 24px "Geist Variable"'), document.fonts.load('500 20px "Geist Mono Variable"')]),

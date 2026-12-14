@@ -101,8 +101,34 @@ The full event format is in [docs/protocol.md](docs/protocol.md). More integrati
 | `AGENT_FLOOR_TEAM` | project folder name | hooks: put this session in a named room |
 | `AGENT_FLOOR_NAME` | `Claude`, `Codex`, `Cursor` | hooks: the lead's display name |
 | `AGENT_FLOOR_AUTOLAUNCH` | `1` | set to `0` so hooks never open the app |
+| `AGENT_FLOOR_THEME_DIR` | none | server: a directory served at `/theme/`, see [Theming](#theming) |
 
 Group several repos into one room by giving them the same `AGENT_FLOOR_TEAM`.
+
+### Theming
+
+Hosting the floor for a team or a company? Give it your name and accent without forking it.
+Put a `theme.json` in a directory and point the server at it:
+
+```bash
+mkdir my-theme
+cat > my-theme/theme.json <<'JSON'
+{ "name": "Acme Agents", "accent": "#0f766e", "stylesheet": "/theme/theme.css" }
+JSON
+AGENT_FLOOR_THEME_DIR=./my-theme npx agent-floor start
+```
+
+Every key is optional:
+
+| Key | What it changes |
+| --- | --- |
+| `name` | the top bar, the lobby sign and the page title (up to 40 characters) |
+| `accent` | the one accent colour (`#rrggbb`): buttons, the lead's shirt, selection, lamps |
+| `stylesheet` | a CSS file on the same host, loaded after the built-in styles, to override the HUD's custom properties (`--bg`, `--text`, `--glass`, …) |
+
+The page reads the theme once at start. Without `AGENT_FLOOR_THEME_DIR`, `/theme/` answers 404
+and the floor looks as it always does. The server serves files from that directory only, and
+the page loads nothing from another host.
 
 ## Privacy and safety
 

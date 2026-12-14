@@ -4,10 +4,11 @@
 //   GET  /stream        Server-Sent Events: a `snapshot`, then `event` + `effects`
 //   GET  /state         current world as JSON
 //   POST /reset         clear the floor
+//   GET  /theme/*       an optional theme (src/theme.ts) from AGENT_FLOOR_THEME_DIR
 //   GET  /*             the built web app (dist/)
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
-import { extname, join, normalize, resolve, dirname } from 'node:path';
+import { extname, join, normalize, resolve, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { applyEvent, createState, normalizeEvent, sweep, PROTOCOL_VERSION } from '../shared/protocol.js';
 
@@ -29,6 +30,7 @@ export function startServer({
   port = Number(process.env.AGENT_FLOOR_PORT) || 4317,
   host = process.env.AGENT_FLOOR_HOST || '127.0.0.1',
   staticDir = resolve(here, '../dist'),
+  themeDir = process.env.AGENT_FLOOR_THEME_DIR ? resolve(process.env.AGENT_FLOOR_THEME_DIR) : '',
   log = console.log,
 } = {}) {
   const state = createState();
@@ -105,6 +107,21 @@ export function startServer({
     }
   }
 
+  // The theme directory: its files only, never a fallback to the app, so the page can tell
+  // "no theme" (404) from a theme.
+  async function serveTheme(pathname, res) {
+    const file = join(themeDir, normalize(decodeURIComponent(pathname.slice('/theme/'.length))));
+    if (!themeDir || !file.startsWith(themeDir + sep)) return json(res, 404, { error: 'No theme' });
+    try {
+      if (!(await stat(file)).isFile()) throw new Error('not a file');
+      const body = await readFile(file);
+      res.writeHead(200, { 'Content-Type': MIME[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+      res.end(body);
+    } catch {
+      json(res, 404, { error: 'Not found' });
+    }
+  }
+
   const loopback = host === '127.0.0.1' || host === 'localhost' || host === '::1';
 
   const server = createServer(async (req, res) => {
@@ -147,6 +164,7 @@ export function startServer({
         ingest({ type: 'reset' });
         return json(res, 200, { ok: true });
       }
+      if (pathname.startsWith('/theme/') && req.method === 'GET') return serveTheme(pathname, res);
       if (req.method === 'GET') return serveStatic(req, res);
       return json(res, 404, { error: 'Not found' });
     } catch (err) {
