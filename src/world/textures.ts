@@ -1,6 +1,7 @@
 import { CanvasTexture, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, type Texture } from 'three';
 import { UI_FONT } from './text';
 import { REC } from './quality';
+import { accent, THEME } from '../theme';
 
 // Procedural textures, drawn once and shared. No image files ship with the app.
 
@@ -138,8 +139,8 @@ export const paving = () =>
     }, [1, 1]),
   );
 
-const POSTER_SETS = [
-  ['#ff5f2e', '#1e2430', '#f2cc8f'],
+const POSTER_SETS = () => [
+  [accent(), '#1e2430', '#f2cc8f'],
   ['#3d5a80', '#98c1d9', '#e0fbfc'],
   ['#2a9d8f', '#e9c46a', '#264653'],
   ['#e07a5f', '#81b29a', '#f4f1de'],
@@ -149,9 +150,10 @@ const POSTER_SETS = [
 
 /** Abstract art prints. Six variants, shared by every wall. */
 export function posterMaterial(i: number) {
-  const k = i % POSTER_SETS.length;
+  const sets = POSTER_SETS();
+  const k = i % sets.length;
   return matOnce(`poster${k}`, () => {
-    const [a, b, c] = POSTER_SETS[k];
+    const [a, b, c] = sets[k];
     const t = canvas(192, 256, (ctx) => {
       ctx.fillStyle = c;
       ctx.fillRect(0, 0, 192, 256);
@@ -204,7 +206,7 @@ export const clockMaterial = () =>
       ctx.moveTo(64, 64);
       ctx.lineTo(90, 72);
       ctx.stroke();
-      ctx.strokeStyle = '#ff5f2e';
+      ctx.strokeStyle = accent();
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(64, 64);
@@ -222,7 +224,7 @@ export const logoMaterial = () =>
       const s = 36;
       const ox = 40;
       const oy = 128 - s - 3;
-      ctx.fillStyle = '#ff5f2e';
+      ctx.fillStyle = accent();
       ctx.beginPath();
       ctx.roundRect(ox, oy, s, s, 9);
       ctx.fill();
@@ -233,9 +235,12 @@ export const logoMaterial = () =>
         ctx.fill();
       }
       ctx.fillStyle = '#1e2430';
-      ctx.font = `700 112px ${UI_FONT}`;
+      // A theme's name may be longer than "Agent Floor": shrink it to fit the sign.
+      let size = 112;
+      ctx.font = `700 ${size}px ${UI_FONT}`;
+      while (size > 40 && ctx.measureText(THEME.name).width > 1024 - 150 - 24) ctx.font = `700 ${(size -= 4)}px ${UI_FONT}`;
       ctx.textBaseline = 'middle';
-      ctx.fillText('Agent Floor', 150, 132);
+      ctx.fillText(THEME.name, 150, 132);
     });
     return new MeshStandardMaterial({ map: t, transparent: true, roughness: 0.5 });
   });

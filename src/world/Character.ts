@@ -6,6 +6,7 @@ import { looksFor, shirtFor, STATUS_COLORS } from './palette';
 import type { Seat } from './layout';
 import { makeCanvas } from './text';
 import { Spring, damp, dampAngle } from './motion';
+import { accent } from '../theme';
 
 const SEAT_H = 0.5;
 const STAND_H = 0.78;
@@ -185,7 +186,7 @@ export class Character {
     this.statusRing.position.y = 0.075;
     this.root.add(this.statusRing);
 
-    this.selectRing = new Mesh(selectGeo, new MeshBasicMaterial({ color: '#ff5f2e', toneMapped: false }));
+    this.selectRing = new Mesh(selectGeo, new MeshBasicMaterial({ color: accent(), toneMapped: false }));
     this.selectRing.rotation.x = -Math.PI / 2;
     this.selectRing.position.y = 0.08;
     this.selectRing.scale.setScalar(0.001);
@@ -234,7 +235,7 @@ export class Character {
     k.add(headbandGeo, dark, 0, 0.02, 0);
     for (const side of [-1, 1]) k.add(G.cyl(0.07, 0.07, 0.06, 12), dark, side * 0.26, 0, 0, { rz: Math.PI / 2 });
     k.add(G.capsule(0.012, 0.16), dark, -0.2, -0.12, -0.12, { rx: 0.6, rz: 0.9 });
-    k.add(G.sphere(0.025, 8, 6), clay('#ff5f2e'), -0.13, -0.17, -0.2);
+    k.add(G.sphere(0.025, 8, 6), clay(accent()), -0.13, -0.17, -0.2);
   }
 
   // ---------------------------------------------------------------- commands
