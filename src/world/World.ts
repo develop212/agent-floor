@@ -200,8 +200,28 @@ export class World {
     new ResizeObserver(() => this.resize()).observe(container);
     this.resize();
     matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => (this.reduced = e.matches));
+    // Draw only while someone can see the floor: not when it is scrolled out of view (an
+    // embedded floor) and not in a hidden tab, where requestAnimationFrame may still run.
+    new IntersectionObserver((entries) => {
+      this.inView = entries.some((e) => e.isIntersecting);
+      this.wake();
+    }).observe(container);
+    document.addEventListener('visibilitychange', () => this.wake());
     this.setTheme('light');
-    this.loop();
+    this.wake();
+  }
+
+  private inView = true;
+  private running = false;
+  private shouldRun() {
+    return this.inView && document.visibilityState !== 'hidden';
+  }
+  private wake() {
+    if (this.running || !this.shouldRun()) return;
+    this.running = true;
+    // A long pause is not one long frame: dt is clamped, and `last` starts fresh.
+    this.last = performance.now();
+    requestAnimationFrame(this.loop);
   }
 
   // ---------------------------------------------------------------- theme
@@ -647,6 +667,10 @@ export class World {
   onFrame?: () => void;
 
   private loop = () => {
+    if (!this.shouldRun()) {
+      this.running = false;
+      return;
+    }
     requestAnimationFrame(this.loop);
     const now = performance.now();
     const dt = Math.min(0.05, (now - this.last) / 1000);
