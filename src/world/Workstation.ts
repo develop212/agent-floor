@@ -175,7 +175,7 @@ export class Workstation {
 
     // Chair: seat, back, armrests, gas lift, star base with casters.
     const ck = new Kit();
-    const fabric = clay(['#2d3340', '#3a4a5c', '#4a3f4f', '#2f4a45'][(h >> 5) % 4]);
+    const fabric = clay(['#2d3340', '#3a4a5c', '#4a3f4f', '#2f4a45'][(h >>> 5) % 4]);
     ck.add(G.rbox(0.5, 0.08, 0.46, 0.04), fabric, 0, 0.46, 0.04);
     ck.add(G.rbox(0.48, 0.52, 0.07, 0.05), fabric, 0, 0.8, 0.29, { rx: 0.08 });
     for (const sx of [-1, 1]) {
