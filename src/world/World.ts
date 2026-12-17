@@ -323,6 +323,7 @@ export class World {
     this.fitShadows();
     if (!this.hasFramed && Object.keys(state.agents).length) {
       this.hasFramed = true;
+      this.warmUp();
       this.frameAll(true);
     } else if (this.autoFrame && !this.selected) {
       const b = this.footprint();
@@ -646,6 +647,20 @@ export class World {
 
   onFrame?: () => void;
 
+  /**
+   * Compile every shader the scene needs before drawing it the first time, off the main
+   * thread where the browser supports KHR_parallel_shader_compile (compileAsync). Without
+   * it the first frame compiles them all at once and the page stalls for a moment.
+   */
+  private warming = false;
+  private warmUp() {
+    this.warming = true;
+    this.renderer
+      .compileAsync(this.scene, this.camera)
+      .catch(() => undefined)
+      .finally(() => (this.warming = false));
+  }
+
   private loop = () => {
     requestAnimationFrame(this.loop);
     const now = performance.now();
@@ -684,7 +699,8 @@ export class World {
     if (this.frameNo % 30 === 0) this.placeNightLights();
     const r0 = performance.now();
     this.renderer.info.reset();
-    this.composer.render();
+    // While the first scene's shaders compile in the background, keep the last picture.
+    if (!this.warming) this.composer.render();
     this.onFrame?.();
     const p = this.perf;
     p.frameMs = p.frameMs * 0.9 + (performance.now() - r0) * 0.1;
