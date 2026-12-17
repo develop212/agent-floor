@@ -10,7 +10,7 @@ import {
   Mesh,
   MeshStandardMaterial,
   MOUSE,
-  PCFSoftShadowMap,
+  PCFShadowMap,
   PointLight,
   PerspectiveCamera,
   PlaneGeometry,
@@ -127,7 +127,9 @@ export class World {
     this.renderer = new WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(this.pixelRatio);
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = PCFSoftShadowMap;
+    // PCFSoftShadowMap is deprecated in three.js r18x (it falls back to PCFShadowMap with a
+    // warning); the shadow's softness comes from shadow.radius.
+    this.renderer.shadowMap.type = PCFShadowMap;
     // The building barely moves; refresh shadows a few times a second, not every frame.
     this.renderer.shadowMap.autoUpdate = false;
     this.renderer.toneMapping = ACESFilmicToneMapping;
